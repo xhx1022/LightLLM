@@ -327,8 +327,8 @@ class ReadOnlyStaticsMemoryManager:
     def __init__(self) -> None:
         args = get_env_start_args()
         self.global_world_size = args.tp
-        self.node_world_size = args.tp // args.nnodes
-        self.dp_world_size = self.global_world_size // args.dp
+        self.node_world_size = args.tp // args.nnodes # 一个节点负责多少tp
+        self.dp_world_size = self.global_world_size // args.dp # 一个dp对应多少gpu
         # 兼容多机 dp size=1 纯 tp 模式的情况
         self.is_multinode_tp = args.dp == 1 and args.nnodes > 1
         self.shared_tp_infos = [

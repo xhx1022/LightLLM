@@ -117,7 +117,7 @@ class HttpServerManager:
     async def _alloc_resource(self, items, md5sums, token_nums, datas):
 
         while True:
-            records = obtain(self.cache_client.root.alloc(md5sums, token_nums))
+            records = obtain(self.cache_client.root.alloc(md5sums, token_nums)) # 尝试从缓存服务器分配资源
 
             if records is None:
                 await asyncio.sleep(0.1)
@@ -221,7 +221,7 @@ class HttpServerManager:
                 sampling_params,
                 multimodal_params,
             ) = await self.multinode_req_manager.recv_pyobj()
-            results_generator = self.generate(prompt, sampling_params, multimodal_params, None)
+            results_generator = self.generate(prompt, sampling_params, multimodal_params, None) # 通过 ZMQ 从主节点接收序列化的 Python 对象
 
             async def generate_wrapper(results_generator):
                 async for _, _, _, _ in results_generator:

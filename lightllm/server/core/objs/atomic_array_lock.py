@@ -20,7 +20,7 @@ class AtomicShmArrayLock:
             self.shm = None
             self._init_shm()
         for index in range(self.lock_num):
-            self.shm.buf.cast("i")[index] = 0
+            self.shm.buf.cast("i")[index] = 0 # 直接从共享内存将二进制数据转化为int类型数组读取，memoryview对象
         return
 
     def _init_shm(self):
@@ -28,7 +28,7 @@ class AtomicShmArrayLock:
             shm = shared_memory.SharedMemory(name=self.lock_name, create=True, size=self.dest_size)
             logger.info(f"create lock shm {self.lock_name}")
         except:
-            shm = shared_memory.SharedMemory(name=self.lock_name, create=False, size=self.dest_size)
+            shm = shared_memory.SharedMemory(name=self.lock_name, create=False, size=self.dest_size) # 已存在，则直接链接
             logger.info(f"link lock shm {self.lock_name}")
         self.shm = shm
         return

@@ -62,7 +62,7 @@ class PatchEmbed(nn.Module):
         hidden_states = hidden_states.view(
             -1, self.in_channels, self.temporal_patch_size, self.patch_size, self.patch_size
         )
-        hidden_states = self.proj(hidden_states).view(-1, self.embed_dim)
+        hidden_states = self.proj(hidden_states).view(-1, self.embed_dim) # 输出的每一行就代表了输入数据中一个 3D 小块的嵌入向量
         return hidden_states
 
 
@@ -137,11 +137,11 @@ class VisionFlashAttention(nn.Module):
         rotary_sin: torch.Tensor = None,
     ) -> torch.Tensor:
         seq_length = hidden_states.shape[0]
-        q, k, v = self.qkv(hidden_states).reshape(seq_length, 3, self.num_heads, -1).permute(1, 0, 2, 3).unbind(0)
+        q, k, v = self.qkv(hidden_states).reshape(seq_length, 3, self.num_heads, -1).permute(1, 0, 2, 3).unbind(0) # (3, seq_length, self.num_heads, head_dim)
         q = apply_rotary_pos_emb_triton(q, rotary_cos, rotary_sin)
         k = apply_rotary_pos_emb_triton(k, rotary_cos, rotary_sin)
 
-        attn_output = g_cache_manager.alloc_tensor(q.shape, q.dtype, device=q.device)
+        attn_output = g_cache_manager.alloc_tensor(q.shape, q.dtype, device=q.device) # 分配存储注意力输出的内存
 
         flash_attention_fwd(q, k, v, attn_output, cu_seqlens, max_seqlen)
         attn_output = attn_output.reshape(seq_length, -1)
@@ -285,7 +285,7 @@ class Qwen2VisionTransformerPretrainedModel(nn.Module):
         rotary_sin = rotary_sin.to("cuda", non_blocking=True)
         cu_seqlens = torch.repeat_interleave(grid_thw[:, 1] * grid_thw[:, 2], grid_thw[:, 0]).cumsum(
             dim=0, dtype=torch.int32
-        )
+        ) # 将不同长度的序列拼接在一起进行批处理
         cu_seqlens = F.pad(cu_seqlens, (1, 0), value=0)
         max_seqlen = (cu_seqlens[1:] - cu_seqlens[:-1]).max().item()
 
@@ -311,7 +311,7 @@ class Qwen2VisionTransformerPretrainedModel(nn.Module):
                 uuids.append(img.uuid)
                 image_data = read_shm(get_shm_name_data(img.uuid))
                 image_data = Image.open(BytesIO(image_data))
-                image_data = resize_image(image_data)
+                image_data = resize_image(image_data) # 调整图片大小
                 pixel_values, image_grid_thw = self.processor.preprocess(image_data)
                 img_tensors.append(pixel_values)
                 img_grids.append(image_grid_thw)

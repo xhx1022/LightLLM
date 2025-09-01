@@ -112,7 +112,7 @@ class RouterManager:
         assert (self.world_size % self.nnodes) == 0
         node_world_size = self.world_size // self.nnodes
         for rank_id in range(self.node_rank * node_world_size, (self.node_rank + 1) * node_world_size):
-            rpc_model = await start_model_process(
+            rpc_model = await start_model_process( # 异步调用等待模型初始化完成
                 args=self.args,
                 rank=rank_id,
                 rank_in_node=rank_id % node_world_size,
@@ -469,15 +469,15 @@ class RouterManager:
         if self.is_multinode_tp:
             self._multinode_tp_generate_new_batch()
         else:
-            if self._get_paused_req_num() == 0:
-                self._generate_new_batch()
+            if self._get_paused_req_num() == 0: # 如果当前没有暂停的请求，则生成新的batch
+                self._generate_new_batch() # 新请求合并到调度的请求中去
         return
 
     def clean_up(self):
         return
 
 
-def start_router_process(args, router_port, detokenization_port, metric_port, pipe_writer):
+def start_router_process(args, router_port, detokenization_port, metric_port, pipe_writer): # 初始化
     # 注册 graceful 退出的处理
     graceful_registry(inspect.currentframe().f_code.co_name)
     start_parent_check_thread()
@@ -497,7 +497,7 @@ def start_router_process(args, router_port, detokenization_port, metric_port, pi
             metric_port=metric_port,
         )
 
-        loop.run_until_complete(router.wait_to_model_ready())
+        loop.run_until_complete(router.wait_to_model_ready()) # 关键函数
     except:
         import traceback
         import sys
@@ -510,5 +510,5 @@ def start_router_process(args, router_port, detokenization_port, metric_port, pi
         raise
 
     pipe_writer.send("init ok")
-    loop.run_until_complete(router.loop_for_fwd())
+    loop.run_until_complete(router.loop_for_fwd()) # 完成模型前向调用
     return

@@ -100,7 +100,7 @@ class VisualManager:
         await asyncio.gather(*tasks)
         return
 
-    async def loop_for_fwd(self):
+    async def loop_for_fwd(self): # 消费者任务则不停地从req_queue中抽取新请求，加入到当前正在处理的running_batch中
         while True:
             if len(self.waiting_reqs) == 0:
                 await asyncio.sleep(0.01)  # 10ms
@@ -149,7 +149,7 @@ class VisualManager:
                     processing_group_reqs = []
                     images_need_infer = []
 
-    async def loop_for_netio_req(self):
+    async def loop_for_netio_req(self): # 生产者任务，不停监听httpserver进程发送来的请求信息
         if not hasattr(self, "visual_recv_max_count"):
             self.visual_recv_max_count = 64
 
@@ -195,6 +195,6 @@ def start_visual_process(args, next_module_port, visual_port, cache_port, model_
     loop = asyncio.new_event_loop()
     loop.set_exception_handler(handle_exception)
     asyncio.set_event_loop(loop)
-    loop.create_task(visualserver.loop_for_fwd())
-    loop.run_until_complete(visualserver.loop_for_netio_req())
+    loop.create_task(visualserver.loop_for_fwd()) # 创建一个后台任务
+    loop.run_until_complete(visualserver.loop_for_netio_req()) # 从httpserver循环接收新的请求，然后添加到router类中的req_queue请求队列中
     return

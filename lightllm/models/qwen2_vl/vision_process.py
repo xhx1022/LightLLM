@@ -137,7 +137,7 @@ class Qwen2VLImageProcessor(BaseImageProcessor):
 
         if patches.shape[0] == 1:
             # why to copy image 2 times. use self.temporal_patch_size = 2.
-            patches = np.tile(patches, (self.temporal_patch_size, 1, 1, 1))
+            patches = np.tile(patches, (self.temporal_patch_size, 1, 1, 1)) # 在时间维度上创建了两个相同的副本
         channel = patches.shape[1]
         grid_t = patches.shape[0] // self.temporal_patch_size
         grid_h, grid_w = resized_height // self.patch_size, resized_width // self.patch_size

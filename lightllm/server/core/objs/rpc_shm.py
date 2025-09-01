@@ -129,7 +129,7 @@ class ShmSyncStatusArray:
         return
 
     def run_finished(self):
-        return len(np.unique(self.arr0)) == 1
+        return len(np.unique(self.arr0)) == 1 # 所有元素是否相等
 
     def run_finished1(self):
         return len(np.unique(self.arr1)) == 1

@@ -27,7 +27,7 @@ from lightllm.utils.envs_utils import get_env_start_args
 
 class VisualModelRpcServer(rpyc.Service):
     def exposed_init_model(self, kvargs):
-        kvargs = obtain(kvargs)
+        kvargs = obtain(kvargs) # 将kvargs从远程对象转换为本地对象
         import torch
         import torch.distributed as dist
 
@@ -42,13 +42,13 @@ class VisualModelRpcServer(rpyc.Service):
         self.data_type = kvargs["data_type"]
 
         init_vision_distributed_env(kvargs)
-        model_cfg, _ = PretrainedConfig.get_config_dict(weight_dir)
+        model_cfg, _ = PretrainedConfig.get_config_dict(weight_dir) # 加载配置文件
 
         try:
             kvargs = {
                 "weight_dir": weight_dir,
                 "data_type": self.data_type,
-                "quant_type": kvargs["quant_type"],
+                "quant_type": kvargs["quant_type"], 
                 "quant_cfg": kvargs["quant_cfg"],
                 "max_batch_size": kvargs["max_batch_size"],
             }
@@ -106,8 +106,8 @@ class VisualModelRpcServer(rpyc.Service):
                 if ready:
                     continue
                 uid = uuids[i]
-                start, end = valid_ids[i]
-                cur_embed_bytes = tensor2bytes(all_img_embeds[start:end])
+                start, end = valid_ids[i] # 获取当前图片的开始和结束索引
+                cur_embed_bytes = tensor2bytes(all_img_embeds[start:end]) # 序列化为字节串，以便存入共享内存
                 create_shm(get_shm_name_embed(uid), cur_embed_bytes)
                 ids_to_set.append(uid)
             if ids_to_set:
@@ -124,11 +124,11 @@ class VisualModelRpcClient:
         if self.use_rpc:
 
             def async_wrap(f):
-                f = rpyc.async_(f)
+                f = rpyc.async_(f) # 非阻塞
 
                 async def _func(*args, **kwargs):
                     ans = f(*args, **kwargs)
-                    await asyncio.to_thread(ans.wait)
+                    await asyncio.to_thread(ans.wait) # 挂起当前协程，等线程跑完后再恢复
                     # raise if exception
                     return ans.value
 

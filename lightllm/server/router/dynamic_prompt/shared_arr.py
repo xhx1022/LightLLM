@@ -10,8 +10,8 @@ logger = init_logger(__name__)
 
 class SharedArray:
     def __init__(self, name, shape, dtype):
-        dtype_byte_num = np.array([1], dtype=dtype).dtype.itemsize
-        dest_size = np.prod(shape) * dtype_byte_num
+        dtype_byte_num = np.array([1], dtype=dtype).dtype.itemsize # 计算元素字节数
+        dest_size = np.prod(shape) * dtype_byte_num # 计算总字节数
         try:
             shm = shared_memory.SharedMemory(name=name, create=True, size=dest_size)
             logger.info(f"create shm {name}")

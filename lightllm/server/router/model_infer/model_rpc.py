@@ -31,7 +31,7 @@ from lightllm.utils.process_check import start_parent_check_thread
 logger = init_logger(__name__)
 
 
-class ModelRpcServer:
+class ModelRpcServer: # 实现模型定义的部分
     def __init__(
         self,
         args,

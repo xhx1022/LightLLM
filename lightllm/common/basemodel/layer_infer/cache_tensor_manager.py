@@ -81,14 +81,14 @@ if torch.__version__ >= "2.1.0" and (not _disable_gpu_tensor_cache):
 
     class CacheTensorManager:
         def __init__(self):
-            self.ptr_to_bufnode: Dict[int, BufNode] = {}
+            self.ptr_to_bufnode: Dict[int, BufNode] = {} # 存储从内存地址（指针，ptr）到 BufNode 对象的映射
             self.free_shape_dtype_to_bufs: Dict[Tuple, List[BufNode]] = collections.defaultdict(list)
             self.calcu_shape_cache: Dict[torch.Size, int] = {}
-            self.changed_ptr: Set[int] = set()
+            self.changed_ptr: Set[int] = set() # 存放那些内容被修改过的显存块的指针
             from torch._C import _storage_Use_Count as use_count
 
             # use_count 函数可以用于获取有多少 tensor 真正引用了这片显存 tensor
-            self.use_count = use_count
+            self.use_count = use_count # 这个函数可以获取一块底层显存被多少个不同的张量所引用
             self.inner_cuda_graph_manager = None
             self.cuda_graph_cur_batch_size = None
             self.is_cuda_graph = False
@@ -102,7 +102,7 @@ if torch.__version__ >= "2.1.0" and (not _disable_gpu_tensor_cache):
             self, is_cuda_graph: bool = False, cur_batch_size: int = 0, cuda_graph_max_batch_size: int = 0
         ):
             self.managed_total_tensor_bytes = 0
-            setattr(torch.Tensor, "__del__", custom_del)
+            setattr(torch.Tensor, "__del__", custom_del) # 将torch.Tensor的__del__方法替换为custom_del
             self.is_cuda_graph = is_cuda_graph
             if self.is_cuda_graph:
                 if self.inner_cuda_graph_manager is None:
@@ -115,7 +115,7 @@ if torch.__version__ >= "2.1.0" and (not _disable_gpu_tensor_cache):
             return
 
         def cache_env_out(self):
-            delattr(torch.Tensor, "__del__")
+            delattr(torch.Tensor, "__del__") # 恢复 torch.Tensor 默认的 __del__ 方法
             self.ptr_to_bufnode.clear()
             self.free_shape_dtype_to_bufs.clear()
             self.calcu_shape_cache.clear()
